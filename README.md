@@ -74,6 +74,59 @@ Fakts about the data:
 - PM2.5 does not follow this weekly pattern, so by day I don't see a strong link between taxis and PM2.5
 - EUR revenue is a bit lower than USD because 1 EUR costs more than 1 USD
 
+## Data dictionary
+
+## FactTaxiDaily (one row = day + pickup zone)
+
+| Column | Meaning |
+|---|---|
+| date_key | pickup date |
+| zone_id | pickup zone (link to DimZone) |
+| trips_count | number of trips |
+| revenue_usd | sum of total_amount in USD |
+| avg_distance | average trip distance in miles |
+
+## FactTaxiHourly 
+
+| Column | Meaning |
+|---|---|
+| date_key | pickup date |
+| pickup_hour | hour of the day (0-23) |
+| trips_count | number of trips in this hour |
+
+## FactAirQualityDaily
+
+| Column | Meaning |
+|---|---|
+| date_key | date of the measurement |
+| location_id | OpenAQ station id |
+| sensor_id | OpenAQ sensor id |
+| parameter | pollutant: pm25 or no2 |
+| value | daily average value |
+| units | µg/m³ for PM2.5, ppm for NO2 |
+
+## Lineage
+
+- Taxi: TLC website --> pipeline_bronze --> lh_bronze/Files --> notebook_silver --> lh_silver.taxi_trips --> notebook_gold --> lh_gold.fact_taxi_daily / fact_taxi_hourly --> wh_gold (FactTaxiDaily, FactTaxiHourly) --> report
+- Zones: TLC website --> pipeline_bronze --> lh_bronze/Files --> notebook_silver --> lh_silver.taxi_zones --> DimZone
+- ECB: ECB API --> ecb_dataflow --> lh_bronze.ecb_fx_raw --> notebook_silver_sources --> lh_silver.fx_usd_eur --> DimFX
+- World Bank: World Bank API --> worldbank_dataflow --> lh_bronze.worldbank_gdp_raw --> notebook_silver_sources --> lh_silver.gdp_usa --> DimGDP
+- OpenAQ: OpenAQ API --> notebook_openaq --> lh_bronze.openaq_daily_raw --> notebook_silver_sources --> lh_silver.air_quality_daily --> FactAirQualityDaily
+
+## Governance
+
+- The OpenAQ key is only in a lakehouse file. It is not in the code and not in Git.
+- Raw data stays in Bronze. Cleaning happens only in Silver.
+- Data is refreshed every day at 12:00 by pipeline_main_and_scheduled.
+- All code is in Git (branch main).
+- The workspace is private.
+
+## Limitations
+
+- Only January - March 2025 (F2 capacity is small). More months can be added in the months parameter.
+- Air quality is by station, not by taxi zone.
+- OpenAQ is loaded with a notebook, not a Dataflow, so the API key does not go to Git.
+
 ## Cleaning
 
 Taxi trips:
