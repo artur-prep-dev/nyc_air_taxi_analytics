@@ -60,6 +60,9 @@ begin
         units
     from lh_silver.dbo.air_quality_daily;
 
+drop table if exists dbo.FactTaxiHourly;
+create table dbo.FactTaxiHourly as select pickup_date as date_key, pickup_hour, trips_count from lh_gold.dbo.fact_taxi_hourly;
+
 END;
 
 GO

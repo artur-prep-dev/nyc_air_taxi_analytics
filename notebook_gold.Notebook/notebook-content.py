@@ -84,3 +84,29 @@ daily.write.mode("overwrite").format("delta").saveAsTable("lh_gold.fact_taxi_dai
 # META   "language": "python",
 # META   "language_group": "synapse_pyspark"
 # META }
+
+# CELL ********************
+
+hourly = trips.groupBy("pickup_date", "pickup_hour").agg(
+    F.count("*").alias("trips_count")
+)
+hourly.write.mode("overwrite").format("delta").saveAsTable("lh_gold.fact_taxi_hourly")
+
+# METADATA ********************
+
+# META {
+# META   "language": "python",
+# META   "language_group": "synapse_pyspark"
+# META }
+
+# CELL ********************
+
+print(hourly.count())
+hourly.agg(F.sum("trips_count")).show()
+
+# METADATA ********************
+
+# META {
+# META   "language": "python",
+# META   "language_group": "synapse_pyspark"
+# META }

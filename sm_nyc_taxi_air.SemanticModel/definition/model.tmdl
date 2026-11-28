@@ -13,10 +13,11 @@ annotation PBI_QueryOrder = ["DatabaseQuery"]
 
 annotation PBI_ProTooling = ["WebModelingEdit"]
 
+ref table FactTaxiDaily
 ref table DimZone
 ref table DimGDP
 ref table DimDate
 ref table DimFX
-ref table FactTaxiDaily
 ref table FactAirQualityDaily
+ref table FactTaxiHourly
 

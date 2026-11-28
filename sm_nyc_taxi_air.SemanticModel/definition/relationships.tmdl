@@ -20,3 +20,7 @@ relationship dfa66784-cc90-63c3-7aa7-77ab3213d30d
 	fromColumn: DimDate.year
 	toColumn: DimGDP.year
 
+relationship c57127cf-0638-0bb6-3002-08fcfb6a7fea
+	fromColumn: FactTaxiHourly.date_key
+	toColumn: DimDate.date_key
+
